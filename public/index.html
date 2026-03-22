@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PositionEngine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">PositionEngine</div>
+    <button class="key-btn" id="keyBtn" onclick="toggleSettings()">AI Settings</button>
+</header>
+
+<!-- Inline Settings Panel -->
+<div class="settings-panel" id="settingsPanel">
+    <div class="settings-inner">
+        <div class="settings-row">
+            <div>
+                <label>Provider</label>
+                <select id="providerSelect" onchange="onProviderChange()">
+                    <option value="gemini">Gemini (Google)</option>
+                    <option value="openai">OpenAI (ChatGPT)</option>
+                    <option value="anthropic">Anthropic (Claude)</option>
+                </select>
+            </div>
+            <div>
+                <label>Model</label>
+                <select id="modelSelect"></select>
+            </div>
+            <div>
+                <label>API Key</label>
+                <input type="password" id="settingsKeyInput" placeholder="Paste your API key">
+            </div>
+        </div>
+        <div class="settings-actions">
+            <button class="save-btn" onclick="saveSettings()">Save</button>
+            <button class="clear-btn" onclick="clearSettings()">Clear</button>
+        </div>
+        <div class="settings-status" id="settingsStatus">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">No API key configured</span>
+        </div>
+        <div class="settings-note">Key is sent securely to our backend — never exposed in your browser.</div>
+    </div>
+</div>
+
+<!-- Welcome -->
+<div class="welcome" id="welcomeView">
+    <h1>Set up your AI</h1>
+    <p>Choose your LLM provider, select a model, and paste your API key to get started.</p>
+    <button class="go-btn" onclick="toggleSettings()">Configure AI</button>
+</div>
+
+<div class="container" id="appContainer" style="display:none;">
+
+    <!-- INPUT VIEW -->
+    <div class="view active" id="inputView">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.25rem;">
+            <div>
+                <h1 class="page-title">What's your product?</h1>
+                <p class="page-desc" style="margin-bottom:0;">Add your product and at least 3 competitors. Image is optional.</p>
+            </div>
+            <button class="clear-all-btn" style="width:auto; margin:0; padding:0.4rem 0.9rem; white-space:nowrap;" onclick="clearAll()">Clear All</button>
+        </div>
+        <div style="margin-bottom:2rem;"></div>
+
+        <div id="errorBar" class="error-bar"></div>
+
+        <div class="input-card" id="primaryCard">
+            <div class="input-card-label"><span>Your Product</span> <button class="clear-card" onclick="clearPrimary()">Clear</button></div>
+            <textarea id="myDesc" rows="4" placeholder="Paste or type your product details — name, features, price, benefits, anything you have"></textarea>
+            <div class="image-row">
+                <label class="img-upload-btn" id="myImgBtn">
+                    + Image
+                    <input type="file" accept="image/*" onchange="onImg(this,'primary')">
+                </label>
+                <img class="img-thumb" id="myThumb" style="display:none">
+            </div>
+        </div>
+
+        <div id="compList"></div>
+        <button class="add-btn" id="addBtn" onclick="addComp()">+ Add competitor</button>
+        <button class="go-btn" onclick="analyze()">Find My Position →</button>
+    </div>
+
+    <!-- LOADING VIEW -->
+    <div class="view" id="loadingView">
+        <div class="loading-view">
+            <div class="loader"></div>
+            <p id="loadingText">Analyzing your competitive position...</p>
+        </div>
+    </div>
+
+    <!-- RESULTS VIEW (single page: positioning + script ideas) -->
+    <div class="view" id="positioningView">
+        <div class="top-actions">
+            <button onclick="showView('inputView')">← Back to Input</button>
+            <button onclick="copyAll()">Copy All</button>
+            <button onclick="startOver()">Start Over</button>
+        </div>
+
+        <div class="result-block">
+            <h2>The One Position</h2>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">The single sharpest competitive position for your product.</p>
+            <div class="position-statement" id="positionStatement"></div>
+        </div>
+
+        <div class="result-block">
+            <h2>Why This Position</h2>
+            <div class="brief-text" id="positionRationale"></div>
+        </div>
+
+        <div class="result-block">
+            <h2>The Position In One Line</h2>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:0.75rem;">Edit this to adjust the positioning before generating script ideas.</p>
+            <textarea id="positionEditable" rows="3" style="width:100%; border:1px solid var(--border); border-radius:var(--radius); padding:0.75rem; font-family:inherit; font-size:0.95rem; resize:vertical;"></textarea>
+        </div>
+
+        <div id="ideasSection" style="display:none;">
+            <hr style="border:none; border-top:2px solid var(--text); margin:2.5rem 0;">
+            <div class="result-block">
+                <h2>Full Scripts</h2>
+                <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">10 ready-to-shoot scripts — each a different creative expression of the same positioning.</p>
+                <div id="ideasList"></div>
+            </div>
+        </div>
+
+        <button class="go-btn" id="generateBtn" onclick="generateIdeas()">Generate 10 Full Scripts →</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="copy-toast" id="toast">Copied to clipboard</div>
+
+<script src="script.js"></script>
+</body>
+</html>
